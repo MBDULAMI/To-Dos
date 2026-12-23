@@ -1,30 +1,58 @@
 # My planner
 
-A personal daily to-do planner that runs as a single web page. Each working day is one row, and each task inside it has its own category, color, and start and end time.
+A personal daily to-do planner that runs as a single web page. Each working day holds its tasks, and each task has its own category, color, people, subtasks, and one or more time slots.
 
 It is built for one person's private use. The site is hosted on GitHub Pages, and tasks are stored in Firebase, so only the owner's Google account can open them.
 
 ## Features
 
-- **One row per day.** Each row shows the day name and the date as day/month/year, with as many tasks inside it as needed.
-- **Automatic dates.** "Add day" continues from the last row and only adds working days, Sunday to Thursday. After Thursday comes Sunday.
-- **Catch-up button.** "Add days up to today" fills in every missing working day in one click.
-- **Categories with colors.** Each task has a category dropdown, and the task row takes that category's color. Categories can be added, renamed, recolored, or deleted from "Edit categories".
-- **Automatic stand-up.** Every Sunday, Tuesday, and Thursday row starts with a stand-up from 11:30 AM to 12:00 PM.
-- **12-hour times.** Type a time loosely, such as `230` or `9`, and it becomes `2:30 PM` or `9:00 AM`.
-- **Checkboxes.** Tick a task to mark it done.
-- **Drag to move.** Drag a task by its handle to reorder it or move it to another day.
-- **Export to Excel.** Downloads the whole planner as a colored `.xlsx` file.
+### Planner
+
+- **Day, week, and month views.** The current week opens by default. Use ‹ › to move, "Today" to come back, or click the date to pick any day from a calendar.
+- **Working days only.** Every view shows Sunday to Thursday automatically, with the day name and the date as day/month/year.
+- **Categories with colors.** Each task has a category dropdown, and the task takes that category's color.
+- **People.** Categories such as Meeting and Pair programming have a "With" column. Add one person, several, or a group such as "Tech team". Names you've used before are suggested.
+- **Subtasks.** Any task can have its own list of subtasks, each with a checkbox.
+- **More than one time per task.** A task that is interrupted or split, for example by a prayer break, can have several start and end times.
+- **12-hour times.** Type a time loosely, such as `230` or `9`. Without AM or PM, the planner picks the reading that comes after the start time, so `9` after a 6:00 PM start becomes 9:00 PM.
+- **Automatic sorting.** Tasks in each day are ordered by their first start time. Tasks with no time go last.
+- **Automatic stand-up.** Every Sunday, Tuesday, and Thursday starts with a stand-up from 11:30 AM to 12:00 PM.
+- **Checkboxes.** Tick a task or subtask to mark it done.
+- **Drag to move.** Drag a task by its handle to another day, or onto the "Task bank" tab.
+- **Right-click menu.** Right-click a task, or use its ⋯ button, to add a time, add a subtask, move it to the Task bank, or delete it.
+- **Wrapping text.** Long task names wrap onto more lines.
+
+### Filters
+
+- **Hide done tasks.** Hides finished tasks and finished subtasks.
+- **By category.** Click one or more category chips to show only those categories.
+- Days with nothing left to show are hidden while a filter is on.
+
+### Task bank
+
+- A second page for tasks without a date, with category, people, task, and subtasks.
+- "Move to date" opens a calendar. The task joins that day in the planner.
+- Tasks go back to the bank from the planner's right-click menu, or by dragging them onto the tab. Their times are cleared, since the bank has no times.
+
+### Export to Excel
+
+- Downloads the day, week, or month you are looking at, or the whole schedule, as a colored `.xlsx` file.
+- Includes the category, people, task, all its times, subtasks, and whether each is done.
+
+### Categories
+
+- Add, rename, recolor, or delete categories from "Edit categories", and choose which ones have a "With" column.
+- A new category gets a color that is different from the ones already in use.
 
 ## Default categories
 
-| Category | Used for |
-|---|---|
-| Meeting | Team and planning meetings |
-| Pair programming | Working sessions with a teammate |
-| Learning | Tutorials, reading, and learning new things |
-| Technical task | Hands-on development work |
-| Stand-up | The recurring stand-up, added automatically |
+| Category | Used for | With people |
+|---|---|---|
+| Meeting | Team and planning meetings | Yes |
+| Pair programming | Working sessions with a teammate | Yes |
+| Learning | Tutorials, reading, and learning new things | No |
+| Technical task | Hands-on development work | No |
+| Stand-up | The recurring stand-up, added automatically | No |
 
 ## How it works
 
@@ -32,7 +60,10 @@ The whole app is one file, `index.html`, with no build step.
 
 - **Hosting:** GitHub Pages serves the file.
 - **Sign-in:** Firebase Authentication with Google.
-- **Storage:** Cloud Firestore, with one document per day under the signed-in user.
+- **Storage:** Cloud Firestore, under the signed-in user:
+  - `days/{date}`: one document per day with its tasks.
+  - `meta/bank`: the Task bank.
+  - `meta/settings`: categories and saved people.
 - **Excel export:** the ExcelJS library, loaded only when the export button is clicked.
 
 If the Firebase config in `index.html` is left empty, the planner runs in local mode and saves in the browser only.
@@ -74,7 +105,8 @@ These settings are constants near the top of the script in `index.html`:
 
 | Constant | What it controls |
 |---|---|
-| `START_DATE` | The first day of an empty planner |
-| `WORKDAYS` | Which days of the week get rows (0 is Sunday) |
+| `START_DATE` | Stand-ups are only added automatically from this date on |
+| `WORKDAYS` | Which days of the week are shown (0 is Sunday) |
 | `STANDUP` | The stand-up's days, start time, end time, and text |
-| `DEFAULT_CATEGORIES` | The categories and colors a new planner starts with |
+| `DEFAULT_CATEGORIES` | The categories, colors, and "with" setting a new planner starts with |
+| `DEFAULT_PEOPLE` | The names suggested in the "With" column at the start |
